@@ -1,0 +1,42 @@
+name: ny-series
+
+on:
+  schedule:
+    - cron: "0 7 * * *"   # 10:00 MSK
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ny-series
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID_TRAVEL: ${{ secrets.TELEGRAM_CHAT_ID_TRAVEL }}
+      TELEGRAM_API_BASE: https://telegram-proxy.valdislav-n.workers.dev
+      TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+      TRAVELPAYOUTS_MARKER: "674170"
+      TRAVELATA_LOGIN: ${{ secrets.TRAVELATA_LOGIN }}
+      TRAVELATA_PASSWORD: ${{ secrets.TRAVELATA_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publish today's New Year post
+        run: |
+          python3 scripts/ny_series/ny_publish.py
+      - name: Save state
+        run: |
+          git config user.name "dsh-agent"
+          git config user.email "dsh-agent@users.noreply.github.com"
+          git add scripts/ny_series/ny_state.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "chore(ny-series): state $(date -u +%F)"
+          git push
