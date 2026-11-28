@@ -1,0 +1,3 @@
+# Surge locks /robots.txt to "Disallow: /" on *.surge.sh subdomains.
+# Serve our own copy through a 200 rewrite so Google can crawl the site.
+/robots.txt /my-robots.txt 200
