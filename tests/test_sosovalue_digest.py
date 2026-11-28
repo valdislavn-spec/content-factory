@@ -33,6 +33,10 @@ DIGEST = {
     "tvl_solana_usd": 4.55e9, "tvl_solana_7d_pct": 0.07,
     "tvl_sui_usd": 404.29e6, "tvl_sui_7d_pct": 21.63,
     "tvl_top_growth_name": "Sui", "tvl_top_growth_7d_pct": 21.63,
+    "ai_roi_7d_pct": 1.4, "ai_roi_1m_pct": -20.0,
+    "ai_top1_name": "TAO", "ai_top1_weight_pct": 32.3,
+    "ai_top2_name": "WLD", "ai_top2_weight_pct": 20.3,
+    "ai_top3_name": "VVV", "ai_top3_weight_pct": 12.1,
 }
 
 
@@ -90,7 +94,7 @@ def test_summary_is_one_compact_post():
     for lang in ("en", "es"):
         text = render_summary(DIGEST, lang=lang, footer="src")
         assert len(text) <= 1200, (lang, len(text))
-        assert text.count("•") == 6, text
+        assert text.count("•") == 7, text
         assert "10" in text and "Sui" in text
         assert ("straight outflow" in text) or ("días seguidos" in text), text
 

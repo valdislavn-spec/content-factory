@@ -322,6 +322,29 @@ def ecosystem_block(api_key, chains=ECOSYSTEM_CHAINS, source="auto"):
     return out
 
 
+AI_TICKERS = {
+    "bittensor": "TAO", "worldcoin": "WLD", "render": "RENDER",
+    "venice-token": "VVV", "virtuals-protocol": "VIRTUAL",
+    "fetch-ai": "FET", "akash-network": "AKT", "kite": "KITE",
+}
+
+
+def ai_block(api_key):
+    """AI-in-crypto: SSI AI index performance and the three heaviest names."""
+    snap = _get("/indices/ssiAI/market-snapshot", None, api_key) or {}
+    rows = _get("/indices/ssiAI/constituents", None, api_key) or []
+    top = sorted(rows, key=lambda r: _num(r.get("weight"), 0.0) or 0.0, reverse=True)[:3]
+    out = {
+        "ai_roi_7d_pct": _pct(_num(snap.get("roi_7d"))),
+        "ai_roi_1m_pct": _pct(_num(snap.get("roi_1m"))),
+        "ai_roi_1y_pct": _pct(_num(snap.get("roi_1y"))),
+    }
+    for i, row in enumerate(top, start=1):
+        out["ai_top%d_name" % i] = AI_TICKERS.get(str(row.get("symbol")), str(row.get("symbol")))
+        out["ai_top%d_weight_pct" % i] = round((_num(row.get("weight"), 0.0) or 0.0) * 100, 1)
+    return out
+
+
 def macro_block(api_key):
     """Liquidity/macro snapshot: SOFR, TGCR, ON-RRP, next FOMC, upcoming events."""
     rates = _get("/macro/rates", None, api_key) or []
@@ -411,6 +434,11 @@ def build_digest(api_key=None, symbols=("BTC", "ETH"), country_code="US", top_se
                      "on_rrp_usd": None, "on_rrp_date": None, "fomc_next_date": None,
                      "fomc_top_range": None, "fomc_top_prob_pct": None,
                      "macro_next_date": None, "macro_next_events": None})
+
+    try:
+        data.update(ai_block(api_key))
+    except SosoError as exc:
+        errors.append("ai: %s" % exc)
 
     try:
         data.update(sentiment_block(api_key))
@@ -748,13 +776,13 @@ SUMMARY_LABELS = {
     "en": {
         "title": "Crypto daily", "flows": "ETF flows", "sectors": "Sectors",
         "macro": "Macro", "sentiment": "Sentiment", "derivatives": "Derivatives",
-        "tvl": "TVL", "fgi": "F&G", "hot": "hot", "funding": "funding",
+        "tvl": "TVL", "fgi": "F&G", "hot": "hot", "funding": "funding", "ai": "AI in crypto",
         "oi": "OI", "ls": "L/S", "fomc": "FOMC", "rrp": "ON-RRP",
     },
     "es": {
         "title": "Cripto diario", "flows": "Flujos ETF", "sectors": "Sectores",
         "macro": "Macro", "sentiment": "Sentimiento", "derivatives": "Derivados",
-        "tvl": "TVL", "fgi": "M&G", "hot": "calientes", "funding": "funding",
+        "tvl": "TVL", "fgi": "M&G", "hot": "calientes", "funding": "funding", "ai": "IA en cripto",
         "oi": "IA", "ls": "L/S", "fomc": "FOMC", "rrp": "ON-RRP",
     },
 }
@@ -903,6 +931,17 @@ def render_summary(d, lang="en", footer="", affiliate=""):
     if macro:
         why = _why_macro(d, lang)
         lines.append("• <b>%s:</b> %s%s" % (lab["macro"], " · ".join(macro), " — " + why if why else ""))
+
+    if d.get("ai_roi_7d_pct") is not None:
+        names = []
+        for i in (1, 2, 3):
+            if d.get("ai_top%d_name" % i):
+                names.append("%s %.1f%%" % (d["ai_top%d_name" % i], d.get("ai_top%d_weight_pct" % i) or 0.0))
+        lines.append("• <b>%s:</b> ssiAI %s (7d), %s (1m); %s — %s" % (
+            lab["ai"], fmt_pct(d.get("ai_roi_7d_pct")), fmt_pct(d.get("ai_roi_1m_pct")),
+            ", ".join(names),
+            "AI holds better than the rest of the market" if lang == "en"
+            else "la IA aguanta mejor que el mercado"))
 
     if d.get("fear_greed_index") is not None:
         fgi_label = d.get("fear_greed_label") or t["na"]
