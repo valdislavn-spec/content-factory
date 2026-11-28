@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 7 * * *"   # 10:00 MSK
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/ny_series/**"
+      - ".github/workflows/ny-series.yml"
 
 permissions:
   contents: write
