@@ -2,7 +2,7 @@
   {
     "slug": "pin-01-search-dates",
     "file": "docs/travel-finds/pins/pin-01-search-dates-v2.png",
-    "image_url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-01-search-dates-v2.png",
+    "image_url": "https://travel-finds.surge.sh/pins/pin-01-search-dates-v2.png",
     "payload": {
       "board_id": "<BOARD_ID>",
       "title": "Cheap flights: search every date, not just one",
@@ -10,7 +10,7 @@
       "alt_text": "Cheap flights and hotels: compare every date instead of one",
       "media_source": {
         "source_type": "image_url",
-        "url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-01-search-dates-v2.png"
+        "url": "https://travel-finds.surge.sh/pins/pin-01-search-dates-v2.png"
       },
       "link": "https://links-tracker.valdislav-n.workers.dev/r/pin-tf-search-dates",
       "board": "Travel ideas",
@@ -20,7 +20,7 @@
   {
     "slug": "pin-02-europe-300",
     "file": "docs/travel-finds/pins/pin-02-europe-300-v2.png",
-    "image_url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-02-europe-300-v2.png",
+    "image_url": "https://travel-finds.surge.sh/pins/pin-02-europe-300-v2.png",
     "payload": {
       "board_id": "<BOARD_ID>",
       "title": "Europe for under $300: 3 nights, flights + hotel",
@@ -28,7 +28,7 @@
       "alt_text": "Europe for under $300: flights plus 3 nights",
       "media_source": {
         "source_type": "image_url",
-        "url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-02-europe-300-v2.png"
+        "url": "https://travel-finds.surge.sh/pins/pin-02-europe-300-v2.png"
       },
       "link": "https://links-tracker.valdislav-n.workers.dev/r/pin-tf-europe-300",
       "board": "Travel ideas",
@@ -38,7 +38,7 @@
   {
     "slug": "pin-03-flexible",
     "file": "docs/travel-finds/pins/pin-03-flexible-v2.png",
-    "image_url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-03-flexible-v2.png",
+    "image_url": "https://travel-finds.surge.sh/pins/pin-03-flexible-v2.png",
     "payload": {
       "board_id": "<BOARD_ID>",
       "title": "Shift your dates 3 days, save up to 40% on flights",
@@ -46,7 +46,7 @@
       "alt_text": "Flexible dates equal cheaper flights: shift three days and save up to 40 percent",
       "media_source": {
         "source_type": "image_url",
-        "url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-03-flexible-v2.png"
+        "url": "https://travel-finds.surge.sh/pins/pin-03-flexible-v2.png"
       },
       "link": "https://links-tracker.valdislav-n.workers.dev/r/pin-tf-flexible",
       "board": "Travel ideas",
@@ -56,7 +56,7 @@
   {
     "slug": "pin-04-book-window",
     "file": "docs/travel-finds/pins/pin-04-book-window-v2.png",
-    "image_url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-04-book-window-v2.png",
+    "image_url": "https://travel-finds.surge.sh/pins/pin-04-book-window-v2.png",
     "payload": {
       "board_id": "<BOARD_ID>",
       "title": "Book flights 6–8 weeks ahead: the sweet spot",
@@ -64,7 +64,7 @@
       "alt_text": "Book flights six to eight weeks ahead: the sweet spot for cheap fares",
       "media_source": {
         "source_type": "image_url",
-        "url": "https://valdislavn-spec.github.io/content-factory/travel-finds/pins/pin-04-book-window-v2.png"
+        "url": "https://travel-finds.surge.sh/pins/pin-04-book-window-v2.png"
       },
       "link": "https://links-tracker.valdislav-n.workers.dev/r/pin-tf-book-window",
       "board": "Travel ideas",

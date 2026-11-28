@@ -101,7 +101,7 @@ window.TRAVEL_CONFIG = {
       label: "Trip.com",
     },
   },
-  siteUrl: "https://valdislavn-spec.github.io/content-factory/travel-finds",
+  siteUrl: "https://travel-finds.surge.sh",
   // Наш живой Telegram-канал (EN/ES-каналов пока нет — ведём один).
   telegram: {
     urlEn: "https://t.me/GOODTRAVEL007",

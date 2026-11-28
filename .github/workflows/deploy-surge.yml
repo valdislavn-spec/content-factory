@@ -1,8 +1,10 @@
 name: deploy-surge
 
 # Publishes the English "Travel Finds" site (docs/travel-finds) to
-# https://travel-finds.surge.sh and keeps the old address alive as a redirect
-# (docs/landing-redirect -> nezabyvaemoe.surge.sh).
+# https://travel-finds.surge.sh — this host is canonical (canonical/hreflang/
+# sitemap in docs/travel-finds point here; the github.io copy is a mirror).
+# Also keeps the old address alive as a redirect (docs/landing-redirect ->
+# nezabyvaemoe.surge.sh).
 on:
   push:
     branches: [main]
@@ -39,4 +41,4 @@ jobs:
       - name: Summary
         run: |
           echo "https://travel-finds.surge.sh/" >> "$GITHUB_STEP_SUMMARY"
-          echo "canonical: https://valdislavn-spec.github.io/content-factory/travel-finds/" >> "$GITHUB_STEP_SUMMARY"
+          echo "canonical: https://travel-finds.surge.sh/" >> "$GITHUB_STEP_SUMMARY"
