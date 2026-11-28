@@ -31,3 +31,6 @@ exports/landing/
 growth-funnel/reports/
 growth-funnel/pinterest-*.log
 growth-funnel/pinterest-failure.png
+scripts/ny_series/tours_cache.json
+scripts/ny_series/tours_price.log
+scripts/ny_series/ny_publish.log
