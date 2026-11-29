@@ -6,7 +6,7 @@
 #    AINEWS0007           -1004351191643  ИИ
 #    HOOPY0007            -1003891468537  крипто/блокчейн
 #
-#  Слотов в сутки: sport-news 12, ai-news 8, crypto-news 12 (всего 32).
+#  Слотов в сутки: sport-news 12, ai-news 8, crypto-news 16 (всего 36).
 #  Время в schedule — локальное для канала, timezone_offset: -5 (UTC-5).
 #  В продакшне тик делает GitHub Actions; локальный daemon не запускать параллельно.
 #
