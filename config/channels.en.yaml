@@ -537,6 +537,8 @@ channels:
   - interactive
   - digest
   schedule:
+  - "00:20"
+  - "02:20"
   - "04:10"
   - "05:20"
   - "06:30"
@@ -549,7 +551,9 @@ channels:
   - "13:20"
   - "16:20"
   - "18:20"
-  posts_per_day: 12
+  - "20:20"
+  - "22:20"
+  posts_per_day: 16
   min_relevance: 0.18
   timezone_offset: -5
   max_post_chars: 1200
