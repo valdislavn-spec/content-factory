@@ -31,6 +31,16 @@ if (!process.env.PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(path.join(WS, 'tools/
 const OUT = path.join(WS, 'tools/playwright-mcp/output/state');
 const { chromium } = require(PW_MODULE);
 
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`timeout(${label}) after ${ms}ms`)), ms);
+    Promise.resolve(promise).then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      (e) => { clearTimeout(timer); reject(e); },
+    );
+  });
+}
+
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry');
 const ids = args.filter((a) => !a.startsWith('--'));
@@ -155,7 +165,7 @@ async function markAiDisclosure(page, log) {
   // checkbox[0] = "Пин только для рекламы" (must stay OFF),
   // checkbox[1] = "Отметить как измененный с помощью ИИ" (needs ON),
   // checkbox[2] = "содержит человека, созданного с помощью ИИ" (optional).
-  const state = () => page.evaluate(() => Array.from(document.querySelectorAll('input[type="checkbox"]')).map((el) => el.checked));
+  const state = () => withTimeout(page.evaluate(() => Array.from(document.querySelectorAll('input[type="checkbox"]')).map((el) => el.checked)), 10000, 'checkbox-state');
   try {
     let boxes = await state();
     if (boxes[0]) { // ads-only toggle accidentally on -> click it off
@@ -169,7 +179,7 @@ async function markAiDisclosure(page, log) {
     }
     const final = await state();
     log.checkboxState = final;
-    const adsOnlyAfter = await page.evaluate(() => Array.from(document.querySelectorAll('input[type="checkbox"]')).map((el) => el.checked)[0]);
+    const adsOnlyAfter = await withTimeout(page.evaluate(() => Array.from(document.querySelectorAll('input[type="checkbox"]')).map((el) => el.checked)[0]), 10000, 'ads-only-state');
     if (adsOnlyAfter) log.adsOnlyStillOn = true;
   } catch (e) { log.aiErr = e.message.slice(0, 100); }
 }
@@ -195,6 +205,8 @@ async function markAiDisclosure(page, log) {
     headless: false, viewport: { width: 1280, height: 900 },
     args: ['--no-sandbox', '--password-store=basic', '--use-mock-keychain'], locale: 'en-US',
   });
+  context.setDefaultTimeout(20000);
+  context.setDefaultNavigationTimeout(90000);
   const page = context.pages()[0] || (await context.newPage());
   const results = [];
   try {
@@ -202,40 +214,71 @@ async function markAiDisclosure(page, log) {
       const { pin, boardName, boardId } = item;
       const r = { id: pin.id, title: pin.title, board: boardName, publishedPinId: null, error: null };
       try {
-        console.log('STEP goto', pin.id);
-        await page.goto('https://www.pinterest.com/pin-builder/', { waitUntil: 'domcontentloaded', timeout: 90000 });
-        await page.waitForTimeout(8000);
-        console.log('STEP upload', pin.id, page.url().slice(0, 80));
-        await page.locator('input[type="file"]').first().setInputFiles(path.join(REPO, pin.file), { timeout: 30000 });
-        await page.waitForTimeout(9000);
-        console.log('STEP uploaded', pin.id);
-        await page.locator('textarea[placeholder*="название"]').first().fill(pin.title, { timeout: 10000 });
-        await page.locator('textarea[placeholder*="ссылк"]').first().fill(pin.link, { timeout: 10000 });
-        r.descFilled = await fillDescription(page, pin.description);
-        r.boardPicked = await pickBoard(page, boardName, r);
-        await markAiDisclosure(page, r);
-        await page.waitForTimeout(1500);
-        r.titleValue = await page.locator('textarea[placeholder*="название"]').first().inputValue().catch(() => '');
-        r.linkValue = await page.locator('textarea[placeholder*="ссылк"]').first().inputValue().catch(() => '');
-        r.boardButtonText = await page.locator('[data-test-id="board-dropdown-select-button"]').first().innerText().catch(() => '');
-        await page.screenshot({ path: path.join(OUT, `browser-pin-${pin.id}-before.png`) });
-        if (DRY) {
-          r.dry = true;
-        } else {
-          const publish = page.locator('button', { hasText: 'Опубликовать' }).first();
-          await publish.click({ timeout: 10000 });
-          await page.waitForTimeout(12000);
-          r.finalUrl = page.url().slice(0, 120);
-          r.finalText = (await page.evaluate(() => document.body.innerText || '')).slice(0, 400);
-          await page.screenshot({ path: path.join(OUT, `browser-pin-${pin.id}-after.png`) });
-          const pins = await boardPins(boardId, token);
-          const found = pins.find((p) => (p.link || '').trim() === pin.link);
-          if (found) r.publishedPinId = found.id;
-          else r.error = 'not found on board after publish';
-        }
+        await withTimeout((async () => {
+          console.log('STEP goto', pin.id);
+          await page.goto('https://www.pinterest.com/pin-builder/', { waitUntil: 'domcontentloaded', timeout: 90000 });
+          await page.waitForTimeout(8000);
+          console.log('STEP upload', pin.id, page.url().slice(0, 80));
+          await page.locator('input[type="file"]').first().setInputFiles(path.join(REPO, pin.file), { timeout: 30000 });
+          await page.waitForTimeout(9000);
+          console.log('STEP uploaded', pin.id);
+          await page.locator('textarea[placeholder*="название"]').first().fill(pin.title, { timeout: 15000 });
+          await page.locator('textarea[placeholder*="ссылк"]').first().fill(pin.link, { timeout: 15000 });
+          console.log('STEP fields', pin.id);
+          r.descFilled = await fillDescription(page, pin.description);
+          console.log('STEP desc', pin.id, r.descFilled);
+          r.boardPicked = await pickBoard(page, boardName, r);
+          console.log('STEP board', pin.id, r.boardPicked);
+          await markAiDisclosure(page, r);
+          console.log('STEP ai', pin.id, JSON.stringify(r.checkboxState));
+          await page.waitForTimeout(1500);
+          r.titleValue = await page.locator('textarea[placeholder*="название"]').first().inputValue().catch(() => '');
+          r.linkValue = await page.locator('textarea[placeholder*="ссылк"]').first().inputValue().catch(() => '');
+          r.boardButtonText = await page.locator('[data-test-id="board-dropdown-select-button"]').first().innerText().catch(() => '');
+          await withTimeout(page.screenshot({ path: path.join(OUT, `browser-pin-${pin.id}-before.png`) }), 30000, 'shot-before').catch(() => {});
+          console.log('STEP filled', pin.id, 'title=', (r.titleValue || '').slice(0, 30), 'linkLen=', (r.linkValue || '').length, 'board=', r.boardButtonText);
+          if (DRY) {
+            r.dry = true;
+          } else {
+            // Playwright's real mouse click can hang on Pinterest's publish button
+            // (unresponsive renderer), so dispatch a DOM click and poll the API.
+            console.log('STEP clicking publish (dom)', pin.id);
+            r.publishClick = await withTimeout(page.evaluate(() => {
+              const btns = Array.from(document.querySelectorAll('button'));
+              const btn = btns.find((b) => (b.innerText || '').trim().startsWith('Опубликовать'));
+              if (!btn) return 'not-found';
+              btn.click();
+              return 'clicked';
+            }), 20000, 'publish-dom-click').catch((e) => 'error:' + e.message.slice(0, 80));
+            console.log('STEP publish click result', pin.id, r.publishClick);
+            let found = null;
+            for (let i = 0; i < 18 && !found; i++) {
+              await new Promise((res) => setTimeout(res, 5000));
+              const pins = await boardPins(boardId, token);
+              found = pins.find((p) => (p.link || '').trim() === pin.link) || null;
+              if (found) break;
+            }
+            if (!found && r.publishClick !== 'clicked') {
+              // fallback: keyboard submit on the focused publish button
+              try {
+                await withTimeout(page.keyboard.press('Enter'), 10000, 'enter');
+                for (let i = 0; i < 6 && !found; i++) {
+                  await new Promise((res) => setTimeout(res, 5000));
+                  const pins = await boardPins(boardId, token);
+                  found = pins.find((p) => (p.link || '').trim() === pin.link) || null;
+                }
+              } catch (_) { /* ignore */ }
+            }
+            r.finalUrl = (() => { try { return page.url().slice(0, 120); } catch (_) { return ''; } })();
+            await withTimeout(page.screenshot({ path: path.join(OUT, `browser-pin-${pin.id}-after.png`) }), 30000, 'shot-after').catch(() => {});
+            if (found) r.publishedPinId = found.id;
+            else r.error = 'not found on board after publish';
+          }
+        })(), 260000, `pin ${pin.id}`);
       } catch (e) {
         r.error = e.message.slice(0, 300);
-        try { await page.screenshot({ path: path.join(OUT, `browser-pin-${pin.id}-error.png`) }); } catch (_) {}
+        console.log('STEP error', pin.id, r.error);
+        try { await withTimeout(page.screenshot({ path: path.join(OUT, `browser-pin-${pin.id}-error.png`) }), 20000, 'shot-err'); } catch (_) {}
       }
       results.push(r);
       console.log('RESULT', JSON.stringify(r));
