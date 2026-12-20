@@ -390,24 +390,20 @@ channels:
     tracked_url: "https://links-tracker.valdislav-n.workers.dev/r/bingx-crypto-news"
     every_n_posts: 3
     disclaimer: "Affiliate link. Not available in the US, UK, Canada, Singapore, Netherlands and Hong Kong. Crypto is volatile — risk of loss."
+  # Require identifiable crypto subjects in headlines; broad terms such as
+  # regulation, exchange and ETF alone also match unrelated stories.
   topics:
   - bitcoin
   - ethereum
+  - solana
+  - xrp
   - crypto
-  - cryptocurrency
   - blockchain
-  - defi
   - stablecoin
-  - etf
-  - exchange
-  - token
   - web3
-  - mining
-  - digital asset
-  - securities
-  - regulation
-  - custody
-  - reserve
+  - decentralized finance
+  - decentralised finance
+  - defi
   exclude_keywords:
   - advertisement
   - sponsored
@@ -459,14 +455,12 @@ channels:
       sections: [latest, spot-listing, futures-listing]
       max_items: 6
       full_text: true
-      trust: true
   - id: coindesk
     type: rss
     url: https://www.coindesk.com/arc/outboundfeeds/rss/
     name: CoinDesk
     weight: 1.3
     options:
-      trust: true
       max_items: 15
       full_text: true
   - id: theblock
@@ -475,7 +469,6 @@ channels:
     name: The Block
     weight: 1.2
     options:
-      trust: true
       max_items: 10
       full_text: true
   - id: decrypt
@@ -484,7 +477,6 @@ channels:
     name: Decrypt
     weight: 1.1
     options:
-      trust: true
       max_items: 15
       full_text: true
   - id: cointelegraph
@@ -493,7 +485,6 @@ channels:
     name: Cointelegraph
     weight: 1.0
     options:
-      trust: true
       max_items: 15
       full_text: true
   - id: unchained
@@ -502,7 +493,6 @@ channels:
     name: Unchained
     weight: 1.0
     options:
-      trust: true
       max_items: 10
   - id: sec-press
     type: rss
@@ -524,7 +514,6 @@ channels:
     name: newsdata.io
     weight: 1.0
     options:
-      trust: true
       query: bitcoin OR ethereum OR cryptocurrency OR blockchain OR crypto
       language: en
       max_items: 10
@@ -554,7 +543,8 @@ channels:
   - "20:20"
   - "22:20"
   posts_per_day: 16
-  min_relevance: 0.18
+  strict_topics: true
+  min_relevance: 0.34
   timezone_offset: -5
   max_post_chars: 1200
   cta: "Share this post with a friend — it helps the channel grow."
