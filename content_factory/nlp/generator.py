@@ -898,6 +898,25 @@ def _post_hashtags(
     return result
 
 
+def _crypto_topic_tags(channel: ChannelConfig, text: str) -> List[str]:
+    """At most three specific discovery tags, based on this story's title only."""
+    if str(getattr(channel, "id", "")) != "crypto-news":
+        return []
+    topic_tags = (
+        (r"\b(?:bitcoin|btc)\b", "#Bitcoin"),
+        (r"\b(?:ethereum|ether|eth)\b", "#Ethereum"),
+        (r"\b(?:solana|sol)\b", "#Solana"),
+        (r"\b(?:xrp|ripple)\b", "#XRP"),
+        (r"\b(?:stablecoin|stablecoins)\b", "#Stablecoins"),
+        (r"\b(?:defi|decentralized finance|decentralised finance)\b", "#DeFi"),
+        (r"\bweb3\b", "#Web3"),
+        (r"\b(?:etf|etfs)\b", "#ETF"),
+        (r"\bblockchain\b", "#Blockchain"),
+    )
+    selected = [tag for pattern, tag in topic_tags if re.search(pattern, text or "", re.I)]
+    return (selected or ["#Crypto"])[:3]
+
+
 def _sources_block(sources: Sequence[Dict[str, str]], style: Dict[str, str]) -> str:
     if not sources:
         return ""
@@ -2045,6 +2064,8 @@ def generate_post(
     lang = _channel_language(channel)
     sources = _extract_sources(cluster, lang)
     hashtags = _dedupe_hashtags(_post_hashtags(channel, analysis, lang) + _seo_tags(trends, analysis))
+    if str(getattr(channel, "id", "")) == "crypto-news":
+        hashtags = _crypto_topic_tags(channel, str(cluster.title or ""))
     style = _style(channel, lang)
     source_text = normalize_space(cluster.combined_text or " ".join([analysis.summary] + list(analysis.bullets)))
     llm_used = False
@@ -2127,6 +2148,8 @@ def generate_digest(
     hashtags = _dedupe_hashtags(
         list(hashtags) + _seo_tags(trends, normalized[0][1] if normalized else Analysis())
     )
+    if str(getattr(channel, "id", "")) == "crypto-news":
+        hashtags = _crypto_topic_tags(channel, " ".join(str(cluster.title or "") for cluster, _ in normalized))
 
     date_source = utcnow()
     for cluster, _analysis in normalized:
@@ -2234,8 +2257,10 @@ def generate_digest(
     tags_text = _hashtags_block(hashtags)
     if tags_text:
         blocks.append({"text": tags_text, "optional": True, "drop_priority": 80})
+    # Digest items already include their source links inline; avoid duplicating
+    # the same URLs in a second footer. Keep the footer for other channels.
     sources_text = _sources_block(sources, style)
-    if sources_text:
+    if sources_text and str(getattr(channel, "id", "")) != "crypto-news":
         blocks.append({"text": sources_text, "optional": True, "drop_priority": 70})
 
     score = max((float(cluster.score or 0.0) for cluster, _analysis in normalized), default=0.0)
